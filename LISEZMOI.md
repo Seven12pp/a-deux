@@ -14,6 +14,10 @@
 
 **iPhone 15** : ouvre l'adresse de la web app dans Safari, puis Partager > Sur l'écran d'accueil. Lance-la depuis son icône et entre le code.
 
+**Widget iPhone** : installe Scriptable, ouvre `/iphone.html` de la web app dans Safari et suis les étapes. Le script est `docs/widget-iphone.js`.
+
+L'APK se refabrique quand `android/` change, ou à la main dans **Actions > APK > Run workflow**.
+
 ## À savoir
 
 - Le dessin est chiffré sur le téléphone avec votre code. N'écris jamais ce code dans le dépôt.

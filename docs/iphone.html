@@ -1,0 +1,17 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="icon.png"><title>Widget iPhone</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(env(safe-area-inset-top) + 32px) 20px 40px;font:17px/1.45 -apple-system,Roboto,"Segoe UI",sans-serif;color:#fff;background:#141a33 linear-gradient(160deg,#2f5fb0,#141a33 45%,#17505a) fixed}
+main{max-width:480px;margin:auto}h1{font-size:28px;line-height:1.15;margin:0 0 20px}ol{margin:0;padding:0;list-style:none;counter-reset:n}
+li{counter-increment:n;position:relative;padding:16px 18px 18px 56px;margin-bottom:10px;border-radius:24px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+li:before{content:counter(n);position:absolute;left:18px;top:16px;width:26px;height:26px;border-radius:13px;background:#fff;color:#141a33;font-weight:600;font-size:15px;text-align:center;line-height:26px}
+.b{display:block;width:100%;margin-top:12px;height:50px;border:0;border-radius:25px;background:#fff;color:#141a33;font:600 17px/50px inherit;font-family:inherit;text-align:center;text-decoration:none}textarea{width:100%;height:160px;margin-top:12px;border-radius:14px;font:12px monospace}</style></head>
+<body><main><h1>Le widget sur l’iPhone</h1><ol>
+<li>Installe Scriptable, gratuite.<a class="b" href="https://apps.apple.com/app/id1405459188">App Store</a></li>
+<li>Copie le script.<button class="b" id="c" disabled>Chargement</button><textarea id="t" readonly hidden aria-label="Script à copier"></textarea></li>
+<li>Crée un nouveau script, colle dedans, puis touche ▶ et entre votre code.<a class="b" href="scriptable:///add">Ouvrir Scriptable</a></li>
+<li>Sur l’écran d’accueil : appui long, Modifier, Ajouter un widget, Scriptable, grand format.</li>
+<li>Appui long sur le widget, Modifier le widget, puis choisis ton script dans « Script ».</li>
+</ol></main><script>
+const c=document.getElementById('c'),t=document.getElementById('t');
+fetch('widget-iphone.js',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(s=>{t.value=s;c.disabled=false;c.textContent='Copier le script'}).catch(()=>c.textContent='Échec, recharge la page');
+c.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);c.textContent='Copié'}catch{t.hidden=false;t.focus();t.select();c.textContent='Sélectionne et copie le texte'}}
+</script></body></html>

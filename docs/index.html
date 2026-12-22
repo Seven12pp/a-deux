@@ -104,6 +104,7 @@ h1{font-size:26px;line-height:1.15;letter-spacing:-.4px;margin-bottom:8px}
 'use strict';
 const $=id=>document.getElementById(id), A=window.Android||null, B=document.body;
 const N=4000, MAX=250000, q=new URLSearchParams(location.search);
+const WID=q.has('widget'); // mode lecture pour le widget Scriptable de l'iPhone
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const WS=(local&&q.get('ws'))||'wss://broker.emqx.io:8084/mqtt';
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -168,21 +169,21 @@ function send(kind,txt,retain){const m=mq,k=key,t=base+kind;chain=chain.then(asy
 let inbox=Promise.resolve();
 function connect(){clearTimeout(reT);if(!code||(mq&&!mq.dead))return;const ep=epoch;
  mq=new Mqtt(WS,[base+'/s',base+'/l'],{
-  up(){retry=0;seen=null;ui();send('/l','H'+sess);clearTimeout(recT);recT=setTimeout(reconcile,1800)},
+  up(){retry=0;seen=null;ui();if(WID)return;send('/l','H'+sess);clearTimeout(recT);recT=setTimeout(reconcile,1800)},
   down(){ui();clearTimeout(reT);if(!document.hidden&&ep===epoch)reT=setTimeout(connect,Math.min(15000,600*2**retry++))},
   msg(t,b){inbox=inbox.then(async()=>{let x;try{x=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}catch{return}
-   if(ep!==epoch)return;if(t.endsWith('/s')){seen=x;if(doc.merge(x))changed();if(seen!==doc.toString())later(300+Math.random()*700)}else onLive(x)})}})}
+   if(ep!==epoch)return;if(t.endsWith('/s')){seen=x;if(doc.merge(x))changed();if(!WID&&seen!==doc.toString())later(300+Math.random()*700)}else onLive(x)})}})}
 function later(ms){clearTimeout(recT);recT=setTimeout(reconcile,ms)}
 function reconcile(){const s=doc.toString();if(s!==seen&&(seen!==null||s!=='v1\nC0'))send('/s',s,true)}
 function onLive(x){const k=x[0],r=x.slice(1);
- if(k==='H'||k==='R'){if(r===sess)return;lastPeer=Date.now();if(k==='H')send('/l','R'+sess);ui();return}
+ if(k==='H'||k==='R'){if(r===sess||WID)return;lastPeer=Date.now();if(k==='H')send('/l','R'+sess);ui();return}
  if(k==='P'){const f=r.split('|');if(f[0].startsWith(me+sess))return;lastPeer=Date.now();let s=live.get(f[0]);
   if(!s){if(doc.s.has(f[0])||doc.d.has(f[0]))return;live.set(f[0],s={i:f[0],t:+f[1],c:f[2],w:+f[3],p:[]})}
   const p=f[5].split(',').map(Number);if(+f[4]<=s.p.length){s.p.length=+f[4];s.p.push(...p)}s.at=Date.now();draw();ui();return}
  if(k==='S'){const s=Doc.parse(r);live.delete(s.i);if(doc.add(s))changed();else draw()}
  else if(k==='D'){const[i,t]=r.split('|');live.delete(i);if(doc.del(i,+t))changed()}
  else if(k==='C'){if(doc.doClear(+r)){live.clear();changed()}}}
-setInterval(()=>{if(document.hidden)return;send('/l','H'+sess);let c=false;for(const[i,s]of live)if(Date.now()-s.at>6000){live.delete(i);c=true}if(c)draw();ui()},8000);
+setInterval(()=>{if(document.hidden||WID)return;send('/l','H'+sess);let c=false;for(const[i,s]of live)if(Date.now()-s.at>6000){live.delete(i);c=true}if(c)draw();ui()},8000);
 document.addEventListener('visibilitychange',()=>{clearTimeout(reT);if(document.hidden){finish();persist()}else{retry=0;if(mq&&mq.w.readyState!==1)mq.close();clearTimeout(reT);connect()}});
 addEventListener('online',()=>{retry=0;connect()});
 let perT;function persist(){clearTimeout(perT);perT=0;const s=doc.toString();if(A)A.save(s);else ls.set('doc',s)}
@@ -223,6 +224,13 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const ev=e.get
 function pushLive(){sendT=0;if(!cur||cur.p.length===sent)return;send('/l','P'+[cur.i,cur.t,cur.c,cur.w,sent,cur.p.slice(sent).join(',')].join('|'));sent=cur.p.length}
 function finish(){if(!cur)return;clearTimeout(sendT);sendT=0;const s=cur;cur=null;pid=null;s.p=simplify(flatten(s.p),4);s.t=doc.clock+1;doc.add(s);event('S',Doc.str(s))}
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===pid)finish()});
+
+/* ---------- Image pour le widget iPhone ---------- */
+window.widgetImage=async px=>{const wait=ms=>new Promise(f=>setTimeout(f,ms)),t0=Date.now();let up=0;
+ while(Date.now()-t0<11000){if(seen!==null)break;if(mq&&mq.up){up=up||Date.now();if(Date.now()-up>2500)break}else if(mq&&mq.dead&&Date.now()-t0<8000)connect();await wait(100)}
+ await inbox;if(seen===null&&!up)return JSON.stringify({ok:false});
+ const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');for(const s of doc.sorted())stroke(g,s,px/N);
+ if(mq)mq.close();return JSON.stringify({ok:true,n:doc.s.size,png:c.toDataURL('image/png').split(',')[1]})};
 
 /* ---------- Interface ---------- */
 for(const c of COL){const b=document.createElement('button');b.className='b c';b.style.setProperty('--c','#'+c);b.dataset.c=c;
