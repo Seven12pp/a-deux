@@ -1,0 +1,23 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: gradle assembleRelease --no-daemon
+        working-directory: android
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk a-deux.apk
+          gh release create "v$GITHUB_RUN_NUMBER" a-deux.apk --title "À deux 1.0.$GITHUB_RUN_NUMBER" --notes "Appli Samsung à installer"
+        env:
+          GH_TOKEN: ${{ github.token }}

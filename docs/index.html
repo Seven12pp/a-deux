@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="À deux">
+<meta name="theme-color" content="#0c1022">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>À deux</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{font:16px/1.35 -apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif;color:#fff;
+ background:#0c1022 radial-gradient(90% 55% at 12% 8%,#2f6fd6 0,transparent 70%) no-repeat;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+ background:radial-gradient(80% 45% at 95% 48%,#1c9aa0 0,transparent 70%),radial-gradient(90% 45% at 15% 100%,#d8635a 0,transparent 70%)}
+body.app{background:transparent}body.app::before{display:none}
+.glass{position:relative;background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1)),rgba(16,20,38,.42);
+ -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+ box-shadow:0 16px 44px rgba(0,0,0,.32),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.12)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 38%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.45));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 14px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.app header{display:none}
+#status{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:500}
+#dot,.bdot{width:9px;height:9px;border-radius:50%;background:#ffb340;flex:none}
+.on #dot,.on .bdot{background:#9fb4d8}.duo #dot,.duo .bdot{background:#3ddc84}
+#share{height:44px;padding:0 18px;border-radius:22px;font-weight:600;font-size:15px}
+#card{position:fixed;border-radius:28px;overflow:hidden;transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1)}
+.app #card{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08)),rgba(20,24,42,.9)}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.72);font-size:17px;pointer-events:none;transition:opacity .2s}
+#bar{position:fixed;z-index:2;border-radius:30px;padding:8px;width:min(372px,calc(100vw - 24px));left:50%;transform:translateX(-50%)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.b{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:background .15s,transform .1s}
+.b:active{transform:scale(.92)}
+.b svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.b[aria-pressed=true]{background:rgba(255,255,255,.26)}
+.b i{display:block;border-radius:50%;background:#fff}
+.c i{width:26px;height:26px;background:var(--c);transition:transform .15s}
+.c[aria-pressed=true]{background:none}
+.c[aria-pressed=true] i{transform:scale(1.12);box-shadow:0 0 0 3px rgba(20,24,42,.9),0 0 0 5px #fff}
+#clear.arm{width:auto;padding:0 14px;background:#e5484d;font-weight:600;font-size:15px}
+.only{display:none}.app .only{display:grid}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translate(-50%,12px);padding:12px 18px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:86vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#setup{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px}
+.nosync #setup{display:grid}.nosync #card,.nosync #bar,.nosync header{visibility:hidden}
+#setup>div{width:min(360px,100%);border-radius:34px;padding:26px 22px 22px}
+.app #setup>div{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(20,24,42,.92)}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.4px;margin-bottom:8px}
+#setup p{color:rgba(255,255,255,.8);font-size:15px;margin-bottom:20px}
+.big{width:100%;height:52px;border-radius:26px;font-weight:600;font-size:17px}
+.pri{background:#fff;color:#10152a}
+.sec{background:rgba(255,255,255,.16)}
+#code{width:100%;height:52px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.22);color:#fff;font:600 19px/1 ui-monospace,Menlo,monospace;text-align:center;letter-spacing:1px;text-transform:uppercase;-webkit-user-select:text;user-select:text;margin-bottom:10px}
+#code::placeholder{color:rgba(255,255,255,.5);font-weight:400}
+#mycode{font:600 30px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;margin:18px 0;-webkit-user-select:text;user-select:text}#send{margin-bottom:10px}
+.or{text-align:center;color:rgba(255,255,255,.7);font-size:14px;margin:16px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="nosync">
+<header>
+ <div id="status" class="glass" role="status"><span id="dot"></span><span id="st">Connexion</span></div>
+ <button id="share" class="glass">Inviter</button>
+</header>
+<main id="card" class="glass"><canvas id="cv" aria-label="Toile de dessin partagée"></canvas><div id="hint">Dessine ici</div></main>
+<div id="bar" class="glass">
+ <div class="row" id="cols"></div>
+ <div class="row">
+  <button class="b" id="pen" aria-label="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></svg></button>
+  <button class="b" id="era" aria-label="Gomme"><svg viewBox="0 0 24 24"><path d="M9 20l-5-5a1.8 1.8 0 0 1 0-2.5L12.500 4a1.800 1.800 0 0 1 2.500 0l5 5a1.800 1.800 0 0 1 0 2.500L11.500 20z"/><path d="M8.500 8l7.500 7.500M9 20h11"/></svg></button>
+  <button class="b" id="size" aria-label="Épaisseur du trait"><i></i></button>
+  <button class="b" id="undo" aria-label="Annuler mon dernier trait"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 0 1 0 11h-4"/></svg></button>
+  <button class="b" id="clear" aria-label="Tout effacer"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5"/></svg></button>
+  <button class="b only" id="grow" aria-label="Agrandir ou réduire"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/></svg></button>
+  <button class="b only" id="more" aria-label="Afficher le code"><span class="bdot"></span></button>
+ </div>
+</div>
+<div id="toast" class="glass" role="status"></div>
+<section id="setup"><div class="glass"><div id="s1">
+ <h1>Relier les deux téléphones</h1>
+ <p>Crée un code sur le premier téléphone, puis entre le même code sur le second.</p>
+ <button class="big pri" id="create">Créer un code</button>
+ <div class="or">ou</div>
+ <input id="code" placeholder="Code reçu" aria-label="Code reçu" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+ <button class="big sec" id="join">Rejoindre</button></div>
+ <div id="s2" hidden>
+ <h1>Ton code</h1>
+ <div id="mycode"></div>
+ <p>Envoie-le à l’autre téléphone. Garde-le pour vous deux : il donne accès au dessin.</p>
+ <button class="big pri" id="send">Envoyer le code</button>
+ <button class="big sec" id="go">Commencer à dessiner</button></div>
+</div></section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), A=window.Android||null, B=document.body;
+const N=4000, MAX=250000, q=new URLSearchParams(location.search);
+const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const WS=(local&&q.get('ws'))||'wss://broker.emqx.io:8084/mqtt';
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const enc=new TextEncoder,dec=new TextDecoder;
+
+/* ---------- Document fusionnable (identique à Doc.java) ---------- */
+class Doc{
+ constructor(){this.clear=0;this.clock=0;this.s=new Map;this.d=new Map}
+ merge(txt){let ch=false;const lines=txt.split('\n');if(lines[0]!=='v1')return false;
+  for(const l of lines.slice(1)){const k=l[0],r=l.slice(1);
+   if(k==='C')ch=this.doClear(+r)||ch;
+   else if(k==='D'){const[i,t]=r.split('|');ch=this.del(i,+t)||ch}
+   else if(k==='S')ch=this.add(Doc.parse(r))||ch}
+  return ch}
+ static parse(r){const f=r.split('|');return{i:f[0],t:+f[1],c:f[2],w:+f[3],p:f[4]?f[4].split(',').map(Number):[]}}
+ static str(s){return[s.i,s.t,s.c,s.w,s.p.join(',')].join('|')}
+ add(s){this.clock=Math.max(this.clock,s.t);if(!(s.t>this.clear)||this.d.has(s.i)||this.s.has(s.i))return false;this.s.set(s.i,s);return true}
+ del(i,t){this.clock=Math.max(this.clock,t);if(!(t>this.clear)||this.d.has(i))return false;this.d.set(i,t);this.s.delete(i);return true}
+ doClear(t){this.clock=Math.max(this.clock,t);if(!(t>this.clear))return false;this.clear=t;
+  for(const[i,s]of this.s)if(s.t<=t)this.s.delete(i);for(const[i,x]of this.d)if(x<=t)this.d.delete(i);return true}
+ sorted(){return[...this.s.values()].sort((a,b)=>a.t-b.t||(a.i<b.i?-1:a.i>b.i?1:0))}
+ toString(){let o='v1\nC'+this.clear;for(const i of[...this.d.keys()].sort())o+='\nD'+i+'|'+this.d.get(i);for(const s of this.sorted())o+='\nS'+Doc.str(s);return o}
+}
+
+/* ---------- Mini client MQTT 3.1.1 ---------- */
+class Mqtt{
+ constructor(url,topics,on){this.url=url;this.topics=topics;this.on=on;this.buf=new Uint8Array(0);this.up=false;this.open()}
+ open(){const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';
+  this.guard=setTimeout(()=>this.close(),9000);
+  w.onopen=()=>this.pkt(0x10,[...this.str('MQTT'),4,2,0,40,...this.str('ad'+rnd(14))]);
+  w.onmessage=e=>this.feed(new Uint8Array(e.data));
+  w.onclose=()=>{clearInterval(this.pi);clearTimeout(this.guard);if(!this.dead){this.dead=true;this.up=false;this.on.down()}};w.onerror=()=>{}}
+ str(s){const b=enc.encode(s);return[b.length>>8,b.length&255,...b]}
+ pkt(h,body){if(this.w.readyState!==1)return;let n=body.length,l=[];do{let x=n%128;n=n>>7;l.push(n?x|128:x)}while(n);
+  const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);this.w.send(o)}
+ pub(topic,data,retain){const t=this.str(topic),b=new Uint8Array(t.length+data.length);b.set(t);b.set(data,t.length);this.pkt(0x30|(retain?1:0),b)}
+ feed(d){const b=new Uint8Array(this.buf.length+d.length);b.set(this.buf);b.set(d,this.buf.length);let o=0;
+  for(;;){let i=o+1,n=0,m=1,x;if(i>=b.length)break;do{x=b[i++];n+=(x&127)*m;m*=128}while(x&128&&i<b.length);
+   if(x&128||i+n>b.length)break;this.got(b[o],b.subarray(i,i+n));o=i+n}
+  this.buf=b.slice(o)}
+ got(h,b){const k=h>>4;this.wait=0;
+  if(k===2){if(b[1]){this.close();return}clearTimeout(this.guard);this.up=true;
+   this.pkt(0x82,[0,1,...this.topics.flatMap(t=>[...this.str(t),0])]);
+   this.pi=setInterval(()=>{if(this.wait>1)return this.close();this.wait=(this.wait||0)+1;this.pkt(0xC0,[])},20000);this.on.up()}
+  else if(k===3){const n=b[0]<<8|b[1];let at=2+n;if((h>>1)&3)at+=2;this.on.msg(dec.decode(b.subarray(2,2+n)),b.slice(at))}}
+ close(){try{this.w.close()}catch{}if(!this.dead){this.dead=true;this.up=false;clearInterval(this.pi);clearTimeout(this.guard);this.on.down()}}
+}
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function rnd(n){let o='';while(o.length<n){const v=crypto.getRandomValues(new Uint8Array(1))[0];if(v<248)o+=ABC[v%31]}return o}
+
+/* ---------- Synchronisation chiffrée ---------- */
+let doc=new Doc,code='',key,base,mq,seen=null,recT,retry=0,reT,lastPeer=0,live=new Map,epoch=0;
+const me=(()=>{let d=ls.get('me');if(!d){d=rnd(5);ls.set('me',d)}return d})(),sess=rnd(4);
+const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,''),pretty=c=>c.slice(0,5)+'-'+c.slice(5);
+async function derive(c){const k=await crypto.subtle.importKey('raw',enc.encode(c),'PBKDF2',false,['deriveBits']);
+ const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('a-deux-v1'),iterations:120000},k,384));
+ key=await crypto.subtle.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+ base='adeux1/'+[...b.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let chain=Promise.resolve();
+function send(kind,txt,retain){const m=mq,k=key,t=base+kind;chain=chain.then(async()=>{if(!m||!m.up)return;const iv=crypto.getRandomValues(new Uint8Array(12));
+ const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(txt)));const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);m.pub(t,o,retain)}).catch(()=>{})}
+let inbox=Promise.resolve();
+function connect(){clearTimeout(reT);if(!code||(mq&&!mq.dead))return;const ep=epoch;
+ mq=new Mqtt(WS,[base+'/s',base+'/l'],{
+  up(){retry=0;seen=null;ui();send('/l','H'+sess);clearTimeout(recT);recT=setTimeout(reconcile,1800)},
+  down(){ui();clearTimeout(reT);if(!document.hidden&&ep===epoch)reT=setTimeout(connect,Math.min(15000,600*2**retry++))},
+  msg(t,b){inbox=inbox.then(async()=>{let x;try{x=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}catch{return}
+   if(ep!==epoch)return;if(t.endsWith('/s')){seen=x;if(doc.merge(x))changed();if(seen!==doc.toString())later(300+Math.random()*700)}else onLive(x)})}})}
+function later(ms){clearTimeout(recT);recT=setTimeout(reconcile,ms)}
+function reconcile(){const s=doc.toString();if(s!==seen&&(seen!==null||s!=='v1\nC0'))send('/s',s,true)}
+function onLive(x){const k=x[0],r=x.slice(1);
+ if(k==='H'||k==='R'){if(r===sess)return;lastPeer=Date.now();if(k==='H')send('/l','R'+sess);ui();return}
+ if(k==='P'){const f=r.split('|');if(f[0].startsWith(me+sess))return;lastPeer=Date.now();let s=live.get(f[0]);
+  if(!s){if(doc.s.has(f[0])||doc.d.has(f[0]))return;live.set(f[0],s={i:f[0],t:+f[1],c:f[2],w:+f[3],p:[]})}
+  const p=f[5].split(',').map(Number);if(+f[4]<=s.p.length){s.p.length=+f[4];s.p.push(...p)}s.at=Date.now();draw();ui();return}
+ if(k==='S'){const s=Doc.parse(r);live.delete(s.i);if(doc.add(s))changed();else draw()}
+ else if(k==='D'){const[i,t]=r.split('|');live.delete(i);if(doc.del(i,+t))changed()}
+ else if(k==='C'){if(doc.doClear(+r)){live.clear();changed()}}}
+setInterval(()=>{if(document.hidden)return;send('/l','H'+sess);let c=false;for(const[i,s]of live)if(Date.now()-s.at>6000){live.delete(i);c=true}if(c)draw();ui()},8000);
+document.addEventListener('visibilitychange',()=>{clearTimeout(reT);if(document.hidden){finish();persist()}else{retry=0;if(mq&&mq.w.readyState!==1)mq.close();clearTimeout(reT);connect()}});
+addEventListener('online',()=>{retry=0;connect()});
+let perT;function persist(){clearTimeout(perT);perT=0;const s=doc.toString();if(A)A.save(s);else ls.set('doc',s)}
+function changed(){dirty=true;draw();if(!perT)perT=setTimeout(persist,250)}
+function event(k,r){send('/l',k+r);changed();later(250)}
+
+/* ---------- Dessin ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d');
+let dirty=true,raf=0,cur=null,sent=0,sendT=0,pid=null;
+function stroke(g,s,k,raw){const p=s.p;if(p.length<2)return;g.globalCompositeOperation=s.c==='E'?'destination-out':'source-over';
+ g.strokeStyle=s.c==='E'?'#000':'#'+s.c;g.lineWidth=s.w*k;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(p[0]*k,p[1]*k);
+ if(p.length===2)g.lineTo(p[0]*k+.01,p[1]*k);
+ for(let i=2;i<p.length-2;i+=2)if(!raw)g.lineTo(p[i]*k,p[i+1]*k);else g.quadraticCurveTo(p[i]*k,p[i+1]*k,(p[i]+p[i+2])/2*k,(p[i+1]+p[i+3])/2*k);
+ if(p.length>2)g.lineTo(p[p.length-2]*k,p[p.length-1]*k);g.stroke()}
+function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;const k=cv.width/N;
+ if(dirty){dirty=false;bg.width=bg.height=cv.width;for(const s of doc.sorted())stroke(bx,s,k)}
+ cx.globalCompositeOperation='source-over';cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(bg,0,0);
+ for(const s of live.values())stroke(cx,s,k,true);if(cur)stroke(cx,cur,k,true);
+ $('hint').style.opacity=doc.s.size||live.size||cur?0:1})}
+// Fige la courbe lissée vue pendant le geste : le trait ne bouge pas quand on lève le doigt.
+function flatten(p){if(p.length<6)return p;const o=[p[0],p[1]];let x=p[0],y=p[1];
+ for(let i=2;i<p.length-2;i+=2){const a=p[i],b=p[i+1],u=(a+p[i+2])/2,v=(b+p[i+3])/2,n=Math.min(12,1+Math.ceil((Math.hypot(a-x,b-y)+Math.hypot(u-a,v-b))/40));
+  for(let j=1;j<=n;j++){const t=j/n,q=1-t;o.push(Math.round(q*q*x+2*q*t*a+t*t*u),Math.round(q*q*y+2*q*t*b+t*t*v))}x=u;y=v}
+ o.push(p[p.length-2],p[p.length-1]);return o}
+function simplify(p,e){if(p.length<6)return p;const keep=new Uint8Array(p.length/2),st=[[0,p.length/2-1]];keep[0]=keep[p.length/2-1]=1;
+ while(st.length){const[a,b]=st.pop(),x=p[2*a],y=p[2*a+1],dx=p[2*b]-x,dy=p[2*b+1]-y,L=dx*dx+dy*dy;let m=0,at=0;
+  for(let i=a+1;i<b;i++){let u=L?((p[2*i]-x)*dx+(p[2*i+1]-y)*dy)/L:0;u=Math.max(0,Math.min(1,u));const d=Math.hypot(p[2*i]-x-u*dx,p[2*i+1]-y-u*dy);if(d>m){m=d;at=i}}
+  if(m>e){keep[at]=1;st.push([a,at],[at,b])}}
+ return p.filter((_,i)=>keep[i>>1])}
+const SIZES=[34,70,140],COL=['FFFFFF','FF6B5E','FFC93C','4ADE80','5AB8FF','C08BFF'];
+let tool='pen',col=ls.get('col')||COL[0],sz=+(ls.get('sz')||0);
+function pt(e){const r=cv.getBoundingClientRect(),f=v=>Math.max(0,Math.min(N,Math.round(v*N)));return[f((e.clientX-r.left)/r.width),f((e.clientY-r.top)/r.height)]}
+cv.addEventListener('pointerdown',e=>{if(pid!==null||e.button>0)return;e.preventDefault();if(doc.toString().length>MAX){toast('La toile est pleine. Efface-la pour continuer.');return}
+ pid=e.pointerId;cv.setPointerCapture(pid);cur={i:me+sess+Date.now().toString(36),t:doc.clock+1,c:tool==='era'?'E':col,w:SIZES[sz]*(tool==='era'?2.2:1)|0,p:pt(e)};sent=0;pushLive();draw()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];
+ for(const c of ev.length?ev:[e]){const[x,y]=pt(c),p=cur.p,n=p.length;if(Math.hypot(x-p[n-2],y-p[n-1])>=12)p.push(x,y)}
+ if(!sendT)sendT=setTimeout(pushLive,70);draw()});
+function pushLive(){sendT=0;if(!cur||cur.p.length===sent)return;send('/l','P'+[cur.i,cur.t,cur.c,cur.w,sent,cur.p.slice(sent).join(',')].join('|'));sent=cur.p.length}
+function finish(){if(!cur)return;clearTimeout(sendT);sendT=0;const s=cur;cur=null;pid=null;s.p=simplify(flatten(s.p),4);s.t=doc.clock+1;doc.add(s);event('S',Doc.str(s))}
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===pid)finish()});
+
+/* ---------- Interface ---------- */
+for(const c of COL){const b=document.createElement('button');b.className='b c';b.style.setProperty('--c','#'+c);b.dataset.c=c;
+ b.setAttribute('aria-label',{FFFFFF:'Blanc',FF6B5E:'Corail',FFC93C:'Jaune','4ADE80':'Vert','5AB8FF':'Bleu',C08BFF:'Violet'}[c]);b.innerHTML='<i></i>';
+ b.onclick=()=>{col=c;tool='pen';ls.set('col',c);ui()};$('cols').append(b)}
+$('pen').onclick=()=>{tool='pen';ui()};$('era').onclick=()=>{tool='era';ui()};
+$('size').onclick=()=>{sz=(sz+1)%3;ls.set('sz',sz);ui()};
+$('undo').onclick=()=>{const m=doc.sorted().filter(s=>s.i.startsWith(me)).pop();if(!m)return toast('Aucun trait à toi à annuler');doc.del(m.i,m.t);event('D',m.i+'|'+m.t)};
+let arm,trash=$('clear').innerHTML;function disarm(){clearTimeout(arm);arm=0;$('clear').className='b';$('clear').innerHTML=trash}
+$('clear').onclick=()=>{if(!doc.s.size&&!arm)return;if(!arm){$('clear').classList.add('arm');$('clear').textContent='Effacer ?';arm=setTimeout(disarm,3000);return}
+ disarm();const t=doc.clock+1;doc.doClear(t);live.clear();event('C',t)};
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+async function share(k){const c=pretty(k);if(A){A.share(c);return}const url=location.origin+location.pathname+'#'+c;
+ try{if(navigator.share)await navigator.share({text:'Dessine avec moi. Code : '+c,url});else{await navigator.clipboard.writeText(c);toast('Code copié : '+c)}}catch(e){if(e.name!=='AbortError')toast('Ton code : '+c)}}
+$('share').onclick=$('more').onclick=()=>share(code);
+function ui(){const on=mq&&mq.up,duo=on&&Date.now()-lastPeer<18000;B.classList.toggle('on',!!on);B.classList.toggle('duo',!!duo);
+ $('st').textContent=!on?'Connexion':live.size?'Dessine en ce moment':duo?'Vous êtes deux':'Connecté';
+ $('pen').setAttribute('aria-pressed',tool==='pen');$('era').setAttribute('aria-pressed',tool==='era');
+ for(const b of $('cols').children)b.setAttribute('aria-pressed',tool==='pen'&&b.dataset.c===col);
+ const d=[7,12,19][sz];$('size').firstChild.style.cssText=`width:${d}px;height:${d}px`}
+let big=!(A&&A.bounds());
+function layout(){const W=innerWidth,H=innerHeight,h=$('bar').offsetHeight||104;let x,y,s,by;
+ if(!big){[x,y,s]=A.bounds().split(',').map(Number);by=y+s+12+h<H-24?y+s+12:Math.max(30,y-h-12)}
+ else{s=Math.min(W-32,H-h-(A?120:210));x=(W-s)/2;y=A?Math.max(50,(H-s-h-16)/2):Math.max(84,(H-s-h)/2-10);by=y+s+16}
+ Object.assign($('card').style,{left:x+'px',top:y+'px',width:s+'px',height:s+'px'});$('bar').style.top=by+'px';
+ const px=Math.round(s*Math.min(3,devicePixelRatio||1));if(cv.width!==px){cv.width=cv.height=px;dirty=true}draw()}
+addEventListener('resize',layout);$('grow').onclick=()=>{if(A.bounds()){big=!big;layout()}};
+if(A)addEventListener('pointerdown',e=>{if(e.target===B||e.target===document.documentElement)A.close()});
+async function start(c,fresh){code=c;epoch++;if(mq)mq.close();mq=null;if(fresh){doc=new Doc;ls.set('doc','')}ls.set('code',c);await derive(c);if(A)A.setCode(c);
+ const s=A?A.load():ls.get('doc');if(s)doc.merge(s);B.classList.remove('nosync');history.replaceState(0,'',location.pathname+location.search+'#'+pretty(c));layout();ui();dirty=true;draw();connect()}
+let fresh='';$('create').onclick=()=>{fresh=rnd(10);$('mycode').textContent=pretty(fresh);$('s1').hidden=true;$('s2').hidden=false};
+$('send').onclick=()=>share(fresh);$('go').onclick=async()=>{await start(fresh,true);if(A)A.pin()};
+$('join').onclick=()=>{const c=norm($('code').value);if(c.length!==10)return toast('Le code contient 10 caractères');start(c,true).then(()=>{if(A)A.pin()})};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+{const h=norm(decodeURIComponent(location.hash.slice(1))),old=(A?A.code():ls.get('code'))||'';if(A)B.classList.add('app');ui();layout();
+ if(h.length===10)start(h,h!==old);else if(old)start(old,false)}
+</script>
+</body>
+</html>

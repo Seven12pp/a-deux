@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.adeux'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fr.adeux'
+        minSdk 31
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.$versionCode"
+    }
+    // Clé fixe : une nouvelle version s'installe par-dessus l'ancienne.
+    signingConfigs { perso { storeFile file('perso.keystore'); storePassword 'android'; keyAlias 'perso'; keyPassword 'android' } }
+    buildTypes { release { signingConfig signingConfigs.perso; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // La toile est la même page que la web app de l'iPhone.
+    sourceSets { main { assets.srcDirs = ['../../docs'] } }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
